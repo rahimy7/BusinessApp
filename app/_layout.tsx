@@ -1,25 +1,19 @@
+
+import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
-import LoadingScreen from '../components/LoadingScreen';
-import LoginScreen from '../components/LoginScreen';
-import { AuthProvider, useAuth } from '../context/AuthContext';
+import { LoginScreen } from '@/components/LoginScreen';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AuthProvider, useAuth } from '@/hooks/useAuth';
 
-SplashScreen.preventAutoHideAsync();
+function AuthenticatedApp() {
+  const colorScheme = useColorScheme();
+  const { isAuthenticated, loading } = useAuth();
 
-function RootLayoutNav() {
-  const { user, isLoading, isAuthenticated } = useAuth();
-
-  useEffect(() => {
-    if (!isLoading) {
-      SplashScreen.hideAsync();
-    }
-  }, [isLoading]);
-
-  if (isLoading) {
-    return <LoadingScreen />;
+  if (loading) {
+    return null; // O un loading screen
   }
 
   if (!isAuthenticated) {
@@ -27,16 +21,20 @@ function RootLayoutNav() {
   }
 
   return (
-    <Stack>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+      </Stack>
+      <StatusBar style="auto" />
+    </ThemeProvider>
   );
 }
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootLayoutNav />
+      <AuthenticatedApp />
     </AuthProvider>
   );
 }
