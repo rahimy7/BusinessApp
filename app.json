@@ -1,16 +1,15 @@
 {
   "expo": {
-    "name": "Admin Store Manager",
-    "slug": "admin-store-manager",
+    "name": "WhatsappMobil",
+    "slug": "WhatsappMobil",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "adminstoremanager",
+    "scheme": "whatsappmobil",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.storemanager.admin"
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
@@ -20,8 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "package": "com.storemanager.admin"
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
@@ -40,28 +38,11 @@
             "backgroundColor": "#000000"
           }
         }
-      ],
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/images/notification-icon.png",
-          "color": "#ffffff",
-          "defaultChannel": "default"
-        }
-      ],
-      [
-        "expo-secure-store",
-        {
-          "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID for secure authentication."
-        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    },
-    "extra": {
-      "apiUrl": "http://localhost:5000/api"
     }
   }
 }
