@@ -1,269 +1,151 @@
 // app/(tabs)/profile.tsx
-import { Ionicons } from '@expo/vector-icons';
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '../../context/AuthContext';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 export default function ProfileScreen() {
-  const { user, logout } = useAuth();
+  const [user, setUser] = useState({
+    name: 'Juan Pérez',
+    role: 'Administrador',
+    email: 'juan@empresa.com',
+    phone: '+1 (809) 555-0123',
+    store: 'Tienda Principal'
+  });
 
   const handleLogout = () => {
     Alert.alert(
       'Cerrar Sesión',
       '¿Estás seguro que deseas cerrar sesión?',
       [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Cerrar Sesión',
-          style: 'destructive',
-          onPress: logout,
-        },
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Cerrar Sesión', style: 'destructive', onPress: () => {
+          // Aquí implementar logout
+          console.log('Logout');
+        }}
       ]
     );
   };
 
-  const getRoleDisplayName = (role: string) => {
-    switch (role) {
-      case 'store_admin':
-        return 'Administrador';
-      case 'employee':
-        return 'Empleado';
-      case 'technician':
-        return 'Técnico';
-      default:
-        return role;
-    }
-  };
-
-  if (!user) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text>Error: Usuario no encontrado</Text>
-      </SafeAreaView>
-    );
-  }
+  const menuItems = [
+    { icon: 'gear', title: 'Configuración', onPress: () => console.log('Config') },
+    { icon: 'bell', title: 'Notificaciones', onPress: () => console.log('Notifications') },
+    { icon: 'questionmark.circle', title: 'Ayuda', onPress: () => console.log('Help') },
+    { icon: 'info.circle', title: 'Acerca de', onPress: () => console.log('About') },
+  ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <ThemedView style={styles.container}>
+      <ScrollView>
         {/* Header */}
         <View style={styles.header}>
-          <View style={styles.avatarContainer}>
-            <Ionicons name="person" size={40} color="#25D366" />
+          <View style={styles.avatar}>
+            <IconSymbol name="person.fill" size={40} color="#007AFF" />
           </View>
-          <Text style={styles.name}>{user.name}</Text>
-          <Text style={styles.username}>@{user.username}</Text>
+          <ThemedText type="title">{user.name}</ThemedText>
+          <ThemedText style={styles.role}>{user.role}</ThemedText>
         </View>
 
         {/* User Info */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Información Personal</Text>
+          <ThemedText type="subtitle">Información Personal</ThemedText>
           
-          <View style={styles.infoCard}>
-            <View style={styles.infoRow}>
-              <Ionicons name="mail" size={20} color="#666" />
-              <View style={styles.infoContent}>
-                <Text style={styles.infoLabel}>Email</Text>
-                <Text style={styles.infoValue}>{user.email}</Text>
-              </View>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Ionicons name="shield-checkmark" size={20} color="#666" />
-              <View style={styles.infoContent}>
-                <Text style={styles.infoLabel}>Rol</Text>
-                <Text style={styles.infoValue}>{getRoleDisplayName(user.role)}</Text>
-              </View>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Ionicons name="business" size={20} color="#666" />
-              <View style={styles.infoContent}>
-                <Text style={styles.infoLabel}>Empresa</Text>
-                <Text style={styles.infoValue}>{user.storeName || `Store #${user.storeId}`}</Text>
-              </View>
-            </View>
-
-            {user.lastLogin && (
-              <View style={styles.infoRow}>
-                <Ionicons name="time" size={20} color="#666" />
-                <View style={styles.infoContent}>
-                  <Text style={styles.infoLabel}>Último acceso</Text>
-                  <Text style={styles.infoValue}>
-                    {new Date(user.lastLogin).toLocaleDateString('es-ES', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </Text>
-                </View>
-              </View>
-            )}
+          <View style={styles.infoItem}>
+            <IconSymbol name="envelope" size={20} color="#666" />
+            <ThemedText>{user.email}</ThemedText>
+          </View>
+          
+          <View style={styles.infoItem}>
+            <IconSymbol name="phone" size={20} color="#666" />
+            <ThemedText>{user.phone}</ThemedText>
+          </View>
+          
+          <View style={styles.infoItem}>
+            <IconSymbol name="building.2" size={20} color="#666" />
+            <ThemedText>{user.store}</ThemedText>
           </View>
         </View>
 
-        {/* Actions */}
+        {/* Menu Items */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Configuración</Text>
+          <ThemedText type="subtitle">Opciones</ThemedText>
           
-          <TouchableOpacity style={styles.actionCard}>
-            <Ionicons name="notifications" size={20} color="#666" />
-            <Text style={styles.actionText}>Notificaciones</Text>
-            <Ionicons name="chevron-forward" size={20} color="#ccc" />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionCard}>
-            <Ionicons name="help-circle" size={20} color="#666" />
-            <Text style={styles.actionText}>Ayuda y Soporte</Text>
-            <Ionicons name="chevron-forward" size={20} color="#ccc" />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionCard}>
-            <Ionicons name="information-circle" size={20} color="#666" />
-            <Text style={styles.actionText}>Acerca de</Text>
-            <Ionicons name="chevron-forward" size={20} color="#ccc" />
-          </TouchableOpacity>
+          {menuItems.map((item, index) => (
+            <TouchableOpacity key={index} style={styles.menuItem} onPress={item.onPress}>
+              <IconSymbol name={item.icon} size={20} color="#007AFF" />
+              <ThemedText style={styles.menuText}>{item.title}</ThemedText>
+              <IconSymbol name="chevron.right" size={16} color="#666" />
+            </TouchableOpacity>
+          ))}
         </View>
 
         {/* Logout Button */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Ionicons name="log-out" size={20} color="#fff" />
-          <Text style={styles.logoutText}>Cerrar Sesión</Text>
+          <IconSymbol name="rectangle.portrait.and.arrow.right" size={20} color="white" />
+          <ThemedText style={styles.logoutText}>Cerrar Sesión</ThemedText>
         </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
-  },
-  content: {
-    padding: 20,
+    padding: 16,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: 32,
   },
-  avatarContainer: {
+  avatar: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#fff',
-    alignItems: 'center',
+    backgroundColor: '#f0f0f0',
     justifyContent: 'center',
-    marginBottom: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+    alignItems: 'center',
+    marginBottom: 16,
   },
-  name: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 5,
-  },
-  username: {
-    fontSize: 16,
+  role: {
     color: '#666',
+    marginTop: 4,
   },
   section: {
-    marginBottom: 25,
+    marginBottom: 24,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 15,
-  },
-  infoCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  infoRow: {
+  infoItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
   },
-  infoContent: {
-    flex: 1,
-    marginLeft: 15,
-  },
-  infoLabel: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 2,
-  },
-  infoValue: {
-    fontSize: 16,
-    color: '#333',
-    fontWeight: '500',
-  },
-  actionCard: {
+  menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 10,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
+    gap: 12,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
   },
-  actionText: {
+  menuText: {
     flex: 1,
-    fontSize: 16,
-    color: '#333',
-    marginLeft: 15,
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#dc3545',
-    borderRadius: 12,
-    padding: 15,
-    marginTop: 20,
+    gap: 8,
+    backgroundColor: '#DC143C',
+    padding: 16,
+    borderRadius: 8,
+    marginTop: 16,
   },
   logoutText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-    marginLeft: 10,
+    color: 'white',
+    fontWeight: 'bold',
   },
 });

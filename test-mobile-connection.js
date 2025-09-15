@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://whatsappordermanager-production.up.railway.app/api';
 
 async function testMobileConnection() {
   console.log('📱 TESTING MOBILE APP CONNECTION\n');
